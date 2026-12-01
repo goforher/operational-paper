@@ -1,0 +1,20 @@
+\begin{thebibliography}{1}
+
+\bibitem{nda2023}
+{National Data Administration}.
+\newblock Announcement of the implementation opinions on further implementing
+  the {East Data, West Computing} project and accelerating the construction of
+  a national integrated computing network.
+\newblock
+  \url{https://www.nda.gov.cn/sjj/swdt/sjdt/0829/20240829161759725818211_pc.html},
+  December~26 2023.
+
+\bibitem{li2026dips}
+Shengwei Li et~al.
+\newblock {Di-PS}: System-algorithm co-design for asynchronous and
+  heterogeneous cross-cluster {LLM} training at scale.
+\newblock In {\em NSDI 2026}, pages 377--395, 2026.
+\newblock Sections 4.2, 4.3, and 6; Algorithm 1.
+  \url{https://www.usenix.org/system/files/nsdi26-li-shengwei.pdf}.
+
+\end{thebibliography}

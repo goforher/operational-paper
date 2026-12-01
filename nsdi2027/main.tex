@@ -1,0 +1,91 @@
+% Converted from ../paper.docx. Original scientific prose is preserved.
+% Official template: https://www.usenix.org/conferences/author-resources/paper-templates
+% NSDI 2027: https://www.usenix.org/conference/nsdi27/call-for-papers
+\documentclass[letterpaper,twocolumn,10pt]{article}
+% breakurl is a legacy dvips package. XeTeX/Tectonic use native hyperref
+% links plus xurl below, so skip it while leaving the official style intact.
+\usepackage{iftex}
+\ifXeTeX
+  \makeatletter
+  \@namedef{ver@breakurl.sty}{2026/12/01 native URL support}
+  \makeatother
+\fi
+\usepackage{usenix2019_v3}
+\ifXeTeX
+  % These two optional microtype features require pdfTeX.
+  \microtypesetup{spacing=false,kerning=false}
+\fi
+\usepackage{graphicx}
+\usepackage{xurl}
+\usepackage{etoolbox}
+\AtBeginEnvironment{thebibliography}{\interlinepenalty=10000}
+\urlstyle{same}
+\hypersetup{hidelinks,pdfauthor={},pdftitle={Evolving Di-PS into a General-Purpose Platform for Heterogeneous LLM Training}}
+
+% Preserve incomplete experimental values from the Word source.
+\newcommand{\placeholder}[1]{[\begingroup
+  \Urlmuskip=0mu\relax
+  \def\UrlBigBreaks{\do\_}% Prefer underscores; permit other breaks if needed.
+  \mathchardef\UrlBigBreakPenalty=50
+  \mathchardef\UrlBreakPenalty=700
+  \nolinkurl{#1}\endgroup]}
+\pagestyle{plain} % NSDI review submissions require page numbers.
+\date{}
+\title{\Large\bfseries Evolving Di-PS into a General-Purpose Platform for Heterogeneous LLM Training}
+% No author information was supplied in the Word source.
+% Track inferred from this operational-systems manuscript; edit if necessary.
+\author{{\rm Anonymous submission}\\Operational Systems Track}
+
+\begin{document}
+\maketitle
+
+% The Word source has no abstract. Insert the author-provided abstract here:
+% \begin{abstract}
+% \end{abstract}
+
+\section{Introduction}
+\label{sec:introduction}
+
+Training large language models (LLMs) across accelerator platforms requires accommodating differences in architecture, software support, and availability. At Pujiang Lab, the DeepLink project supports multiple domestic accelerator platforms, creating a practical need to run common training workloads across independently developed systems. The available resources of a single vendor or cluster may be insufficient to meet a training deadline, while maintaining a separate training stack for every platform raises the cost of supporting new models. This operational setting motivates reusable heterogeneous training infrastructure and aligns with national efforts to coordinate distributed computing resources \cite{nda2023}.
+
+
+% Source image, extracted byte-for-byte from word/media/image1.png.
+% Declared early so the two-column float can appear on the next page.
+% The Word document has no caption; this descriptive caption is added for LaTeX.
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/platform-overview.png}
+  \caption{Overview of the platform characteristics and reported implementations.}
+  \label{fig:platform-overview}
+\end{figure*}
+
+The published Di-PS system established a parameter-server (PS) foundation for asynchronous cross-cluster training, demonstrating a 100B-parameter model on more than 10,000 NPUs across up to nine clusters \cite{li2026dips}. Our work concerns its evolution into a platform for diverse models, training backends, and changing resource allocations. Sustained operation exposed limitations that were less apparent in a deployment built around a specific workload: new integrations required changes throughout the framework, coordination resources were expensive to reserve for each job, and execution progress provided an incomplete account of training progress.
+
+The implementation we inherited coupled model adaptation, training-backend behavior, and hardware-specific execution. Supporting a new configuration could therefore require modifications to both workload code and shared coordination logic. We redesigned these boundaries to separate model-specific adaptation, backend execution, and hardware integration from the common training workflow. The resulting interfaces allow supported configurations to reuse parameter exchange, coordination, and recovery mechanisms. Across \placeholder{N_INTEGRATIONS} subsequent integrations, the median number of modified core files falls from \placeholder{FILES_BEFORE} to \placeholder{FILES_AFTER}, while adaptation effort decreases by \placeholder{EFFORT_REDUCTION}\%.
+
+Resource configuration presents a different operational challenge. Cluster throughput depends on the workload, parallel configuration, accelerator mix, and communication topology. In synchronous training, unequal completion times create waiting; in asynchronous training, they change the frequency and age of updates arriving at the PS. We developed a CPU-based emulator to reproduce the relevant execution and coordination behavior without repeatedly reserving the full accelerator fleet. We propose a planning method that uses measured execution profiles to search feasible accelerator compositions, supported intra-cluster parallel configurations, and deployments of the existing PS shards. Configurations are ranked under explicit resource constraints and a specified update policy.
+
+Large-concurrency emulation exposed PS memory pressure and communication bottlenecks. At the same time, training jobs left PS resources idle during substantial portions of local computation while their state remained resident in memory. We optimized the affected communication paths and implemented multi-job PS reuse, offloading eligible inactive state to SSD and restoring it for aggregation. This reduces the memory reserved for inactive jobs and allows a shared PS pool to serve multiple workloads. Shard configuration, storage bandwidth, and overlapping aggregation requests determine the capacity and latency of this pool.
+
+Training behavior also changed with the operating configuration. In our \placeholder{MODEL_AND_OPTIMIZER_CONFIGURATION} runs, global synchronization every 64 local optimizer steps produced pronounced loss jumps early in training that weakened or disappeared later under the same interval. Across \placeholder{WORKLOADS}, \placeholder{SYNCHRONIZATION_POLICY} changes the magnitude of these excursions by \placeholder{SPIKE_CHANGE} and time to \placeholder{QUALITY_TARGET} by \placeholder{TIME_CHANGE}. The analysis distinguishes loss changes at model replacement from the subsequent local optimization trajectory.
+
+Changing participation introduces an additional concern when training replicas hold distinct data assignments. Di-PS identifies consistent data partitioning as an operational concern \cite{li2026dips}. Under exclusive assignment without reassignment, the permanent departure of a replica leaves its unprocessed data unavailable to the remaining participants under that policy. Persistent update rejection can also separate locally consumed data from work incorporated into global optimization. Our study follows the handling of unfinished and rejected work, tracking local consumption separately from data intervals associated with committed global updates. Under \placeholder{PARTICIPATION_CONDITION}, we observe \placeholder{DATA_EXPOSURE_FINDING}, with \placeholder{DOMAIN_QUALITY_EFFECT}.
+
+We also improve weight loading and handling of disconnected workers, and use timeline traces to inspect local execution, parameter transfers, and PS activity. These facilities support diagnosis of performance incidents and recovery during ongoing training. For failures involving outstanding local work, the study identifies the model, optimizer, and data-progress states required to describe what has been retained, repeated, or left unprocessed.
+
+Our evaluation covers \placeholder{N_MODEL_FAMILIES} model families, \placeholder{N_BACKENDS} training backends, and \placeholder{N_ACCELERATOR_TYPES} accelerator types over \placeholder{DEPLOYMENT_PERIOD}. Emulated configurations represent up to \placeholder{EMULATED_DEVICE_COUNT} accelerators organized into \placeholder{TRAINING_GROUP_COUNT} groups; hardware validation uses \placeholder{PHYSICAL_DEVICE_COUNT} devices. The emulator predicts configuration throughput with \placeholder{MEDIAN_RELATIVE_ERROR}\% median relative error, and its selected configurations improve sustained throughput by \placeholder{PLANNING_GAIN}\% over \placeholder{PLANNING_BASELINE}. Under \placeholder{PS_RESOURCE_BUDGET}, PS sharing supports \placeholder{CONCURRENT_JOBS} jobs with \placeholder{PER_JOB_SLOWDOWN}. We report validation quality alongside throughput and recovery performance.
+
+This paper makes three contributions:
+
+\begin{enumerate}
+  \raggedright
+  \item A characterization of the workload-integration, resource-management, and training-progress issues encountered while evolving Di-PS into a reusable heterogeneous training platform.
+  \item A platform architecture with decoupled adaptation interfaces, an emulator-assisted resource-planning method, communication improvements, and shared PS state management.
+  \item An operational evaluation of the platform's performance and training behavior, including synchronization-related loss excursions and data exposure under changing worker participation.
+\end{enumerate}
+
+% Citation order matches [1] and [2] in the Word document.
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\end{document}
