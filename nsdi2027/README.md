@@ -1,16 +1,16 @@
 # NSDI 2027 LaTeX 稿件
 
-此目录由上一级 `paper.docx` 转换而来，保留原稿正文、3 条编号贡献、26 个待填占位符、2 条参考文献和全部 1 张图片。
+此目录最初由上一级 `paper.docx` 转换而来。当前引言已更新为 2026-12-02 提供的修订文本：10 段正文、3 条编号贡献、23 个待填占位符，并采用同次提供的 `di-ps-framework-simple.pdf`。标题及 2 条参考文献沿用原稿。
 
 ## 使用
 
 - 主文件：`main.tex`。
-- 参考文献：`references.bib`，通过 BibTeX 维护；编号与 Word 的 [1]、[2] 一致。
-- 原始图片：`figures/platform-overview.png`，从 Word 无损提取，1706 × 1026 像素。
+- 参考文献：`references.bib`，通过 BibTeX 维护；编号与修订稿的 [1]、[2] 一致。
+- 当前插图：`figures/di-ps-framework-simple.pdf`，由同名原始 PDF 无损复制，按矢量图嵌入。
 - 编译结果：`main.pdf`。
 - 官方样式：`usenix2019_v3.sty`，未经修改；`template/` 留存官方示例源文件。
 
-上传完整源文件压缩包至 Overleaf 后，将 `main.tex` 设为主文件，选择 pdfLaTeX 编译。
+使用 Overleaf 时上传本目录的 `.tex`、`.bib`、`.sty` 文件及 `figures/`，将 `main.tex` 设为主文件，选择 pdfLaTeX 编译。GitHub 可直接管理这些源文件。
 
 本地编译任选一种方式：
 
@@ -35,11 +35,11 @@ tectonic main.tex
 
 采用 NSDI 2027 征稿页指定的 USENIX 通用模板。格式为 US Letter、双栏、10 pt 字体、12 pt 行距、7 × 9 英寸正文区和 0.33 英寸栏间距；保留审稿版页码。
 
-原文没有作者、机构、摘要或显式章节标题。本版本使用匿名作者栏，将现有正文归入 Introduction，并在源码中预留摘要环境的注释位置。按本文内容及所在目录语境，在首页标注 Operational Systems Track；如需其他 track，可直接编辑作者栏。
+提供的修订文本没有标题、作者、机构、摘要或显式章节标题。本版本沿用既有标题、匿名作者栏及 Operational Systems Track 标记，将修订正文归入 Introduction，并在源码中预留摘要环境的注释位置。
 
-原稿未提供图题。本版本为原图添加描述性图题 “Overview of the platform characteristics and reported implementations.”，使用 `figure*` 跨双栏排版，并设置 `fig:platform-overview` 标签。浮动体会按 LaTeX 规则移至后续页面顶部，正文顺序保持不变。原图含细小文字；投稿前建议提供文字更大的版本以提升印刷可读性。
+当前版本使用新版 PDF 框架图替换初版 PNG 总览图，沿用描述性图题 “Overview of the platform characteristics and reported implementations.”，通过 `figure*` 跨双栏排版，并设置 `fig:platform-overview` 标签。浮动体会按 LaTeX 规则移至后续页面顶部，正文顺序保持不变。旧 `platform-overview.png` 留作历史素材，当前稿件不引用它。
 
-原稿中 26 个实验数据占位符均保持原名和方括号形式，并允许自动换行。当前材料仍缺摘要和待填数据；转换未补写研究内容，也未进行文献事实核查。两条参考文献按原稿信息转换为 BibTeX，格式由 `unsrt` 输出。
+修订稿中 23 个实验数据占位符均保持原名和方括号形式，并允许自动换行。旧稿中的 `PARTICIPATION_CONDITION`、`DATA_EXPOSURE_FINDING`、`DOMAIN_QUALITY_EFFECT` 已随对应旧文删除。当前材料仍缺摘要和待填数据；转换未补写研究内容，也未进行文献事实核查。两条参考文献沿用原稿信息，格式由 `unsrt` 输出。
 
 ## 官方来源
 
@@ -52,4 +52,4 @@ tectonic main.tex
 
 ## 已完成的检查
 
-使用 Tectonic 编译生成 3 页 PDF，并逐页检查：正文和图片占前 2 页，参考文献位于第 3 页。确认所有字体已嵌入、26 个占位符均出现在 PDF 中、原图未发生字节变化，且没有越界文本、缺失字符或未解析引用。长占位符仍会产生轻微的行间字距警告，填入实际数据后可重新排版。
+修订稿使用 Tectonic 编译生成 3 页 PDF：框架图位于第 2 页，正文延续至第 3 页，随后是参考文献。已逐段比对全部修订文本、23 个占位符及 3 处引用，并逐页检查排版；当前插图副本与用户提供的 PDF 字节一致，保持矢量格式。最终编译没有越界文本、缺失字符或未解析引用。评价段落与各条贡献保持在单栏内，末页使用自然段间距。
